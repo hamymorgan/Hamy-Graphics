@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>Design Request</title>
+  <style>
+    :root { --ink: #f5efe0; --muted: #c9c1b2; --accent: #d1ae63; --line: rgba(209,174,99,.42); }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 32px 18px;
+      color: var(--ink); font-family: "Space Grotesk", Arial, sans-serif;
+      background: linear-gradient(rgba(0,0,0,.73), rgba(0,0,0,.82)), url("background-mandala.jpg") center / 360px auto repeat fixed;
+    }
+    .card { width: min(100%, 570px); padding: clamp(26px, 6vw, 48px); border: 1px solid rgba(209,174,99,.5); border-radius: 24px; background: rgba(8,8,8,.89); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+    h1 { margin: 0; font-family: "Cinzel", Georgia, serif; font-size: clamp(1.75rem, 4vw, 2.2rem); letter-spacing: -.04em; }
+    .intro { margin: 10px 0 30px; color: var(--muted); line-height: 1.55; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .field { display: grid; gap: 8px; } .full { grid-column: 1 / -1; }
+    label { font-size: .88rem; font-weight: 700; }
+    input, select, textarea { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px; outline: none; color: var(--ink); background: #151515; font: inherit; transition: border-color .2s, box-shadow .2s; }
+    textarea { min-height: 120px; padding: 13px 14px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(91,92,226,.15); }
+    button { width: 100%; min-height: 50px; margin-top: 28px; border: 0; border-radius: 11px; color: #fff; background: linear-gradient(135deg, var(--accent), #7c3aed); box-shadow: 0 10px 20px rgba(91,92,226,.25); cursor: pointer; font: 700 1rem inherit; transition: transform .2s, box-shadow .2s; }
+    button:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(91,92,226,.32); }
+    .form-status { min-height: 1.4em; margin: 14px 0 0; color: var(--accent); font-size: .9rem; font-weight: 700; text-align: center; }
+    .back-link { display: block; margin-top: 18px; color: var(--accent); font-size: .9rem; font-weight: 700; text-align: center; text-decoration: none; }
+    @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } .full { grid-column: auto; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Start your design project</h1>
+    <p class="intro">Share your details and select the design package you need.</p>
+    <form id="order-form">
+      <div class="form-grid">
+        <div class="field"><label for="first-name">First name</label><input id="first-name" type="text" name="first_name" autocomplete="given-name" required></div>
+        <div class="field"><label for="last-name">Last name</label><input id="last-name" type="text" name="last_name" autocomplete="family-name" required></div>
+        <div class="field"><label for="phone">Telephone number</label><input id="phone" type="tel" name="phone" autocomplete="tel" required></div>
+        <div class="field"><label for="email">Email address</label><input id="email" type="email" name="email" autocomplete="email" required></div>
+        <div class="field full"><label for="package">Choose your package</label><select id="package" name="package" required><option value="" selected disabled>Select a package</option><option>Logo</option><option>Poster</option><option>Flyer</option><option>Banner</option><option>Certificate</option><option>Lyrics video</option></select></div>
+        <div class="field full"><label for="design-brief">How should your design look?</label><textarea id="design-brief" name="design_brief" placeholder="Describe your idea: colours, text to include, style, size, audience, examples you like, or any special instructions." required></textarea></div>
+      </div>
+      <button type="submit">Create ticket &amp; send on WhatsApp</button>
+      <p class="form-status" id="form-status" aria-live="polite"></p>
+      <a class="back-link" href="index.html">← Back to Hamy Graphics</a>
+    </form>
+  </main>
+  <script>
+  const form = document.getElementById('order-form');
+  const status = document.getElementById('form-status');
+  const packageField = document.getElementById('package');
+  const requestedPackage = new URLSearchParams(window.location.search).get('package');
+
+  if (requestedPackage && [...packageField.options].some((option) => option.value === requestedPackage)) {
+    packageField.value = requestedPackage;
+    status.textContent = `${requestedPackage} package selected for your order.`;
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const values = new FormData(form);
+    const ticket = `HG-${Date.now().toString(36).toUpperCase()}`;
+    const message = [
+      '*New Hamy Graphics Order*',
+      `Ticket: ${ticket}`,
+      '',
+      `Name: ${values.get('first_name')} ${values.get('last_name')}`,
+      `Phone: ${values.get('phone')}`,
+      `Email: ${values.get('email')}`,
+      `Package: ${values.get('package')}`,
+      '',
+      '*Design brief*',
+      values.get('design_brief')
+    ].join('\n');
+
+    status.textContent = `Ticket ${ticket} created. Opening WhatsApp…`;
+    window.open(`https://wa.me/256783106740?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+  });
+  </script>
+</body>
+</html>
